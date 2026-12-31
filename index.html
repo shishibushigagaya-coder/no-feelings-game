@@ -65,7 +65,9 @@ idx=emotion=0;energy=100;kept=[];deleted=[];locked=false;introAudio=new Audio(in
 app.innerHTML=`<section class="cover"><header><span>CHIP · 0526</span><span>00 / 25</span></header>
 <div class="logo"><h1>禁止<br>产生<br>感情</h1>${wire+wire.replace('class="wire"','class="wire alt"')}<div class="english">NO<br>FEELINGS</div></div>
 <div class="tag">你可以成为任何人，<br>唯独不能成为自己。</div><button class="intro-sound" id="introSound" onclick="toggleIntroAudio()">♫　开场声音准备中</button><button class="start" onclick="startGame()">你好</button><small>点击唤醒芯片</small></section>`
-introAudio.onended=()=>{const b=$("#introSound");if(b)b.textContent="♫　重播开场声音"};introAudio.play().then(()=>{const b=$("#introSound");if(b)b.textContent="♫　暂停开场声音"}).catch(()=>{const b=$("#introSound");if(b)b.textContent="♫　点击播放开场声音"})}
+introAudio.onended=()=>{const b=$("#introSound");if(b)b.textContent="♫　重播开场声音"};startIntroAudio();document.addEventListener("WeixinJSBridgeReady",unlockIntroInWeChat,false);if(window.WeixinJSBridge)unlockIntroInWeChat()}
+function startIntroAudio(){if(!introAudio)return;introAudio.play().then(()=>{const b=$("#introSound");if(b)b.textContent="♫　暂停开场声音"}).catch(()=>{const b=$("#introSound");if(b)b.textContent="♫　自动播放受限，点此播放"})}
+function unlockIntroInWeChat(){if(window.WeixinJSBridge&&window.WeixinJSBridge.invoke){try{window.WeixinJSBridge.invoke("getNetworkType",{},startIntroAudio)}catch{startIntroAudio()}}else startIntroAudio()}
 function toggleIntroAudio(){if(!introAudio)return;const b=$("#introSound");if(introAudio.paused){introAudio.play().then(()=>b.textContent="♫　暂停开场声音").catch(()=>b.textContent="开场声音暂不可播放，请再试一次")}else{introAudio.pause();b.textContent="♫　播放开场声音"}}
 function startGame(){if(introAudio){introAudio.pause();introAudio.currentTime=0}renderGame()}
 function scene(n,hair=false){return `<figure style="--x:${n%3*50}%;--y:${Math.floor(n/3)*50}%;--noise:${.3+emotion/150}"><div class="art"></div><div class="rip"></div>${hair?'<svg class="hair" viewBox="0 0 100 60"><path d="M2 49C36 7 57 62 98 6Q74 36 52 32C27 27 18 30 2 49" fill="white" stroke="white" stroke-width=".8"/></svg>':''}</figure>`}
